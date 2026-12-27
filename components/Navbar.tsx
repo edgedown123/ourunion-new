@@ -116,6 +116,7 @@ const onDisableNoti = async () => {
   // 데스크톱: 공지사항(=공고/공지) / 경조사를 상단 메뉴로 분리
   const desktopNavItems = useMemo(() => {
     return NAV_ITEMS.flatMap((item) => {
+      if (item.id === 'signup') return [];
       if (item.id === 'dispatch' && userRole !== 'admin') return [];
       if (item.id !== 'notice') return [item];
       return [
@@ -187,6 +188,14 @@ const onDisableNoti = async () => {
             )}
             
             <button
+              type="button"
+              onClick={() => onTabChange('signup')}
+              className="text-[11px] md:text-xs px-4 py-2 rounded-full border transition-all whitespace-nowrap font-bold bg-sky-primary text-white border-sky-primary hover:opacity-90 shadow-sm"
+            >
+              회원가입
+            </button>
+
+            <button
               onClick={onToggleLogin}
               className={`text-[11px] md:text-xs px-4 py-2 rounded-full border transition-all whitespace-nowrap font-bold ${
                 userRole !== 'guest' 
@@ -227,7 +236,6 @@ const onDisableNoti = async () => {
           <div className="flex space-x-1 md:space-x-2 h-full items-center min-w-max md:min-w-0 md:w-full md:justify-start">
             {desktopNavItems.map((item) => {
               const isActive = item.id === activeTab;
-              const isSignup = item.id === 'signup';
               return (
                 <button
                   key={item.id}
@@ -238,7 +246,7 @@ const onDisableNoti = async () => {
                       : 'text-gray-500 hover:text-gray-800'
                   } px-2.5 md:px-5 py-2 text-[14px] md:text-base font-bold transition-all h-full border-b-2 ${
                     isActive ? 'border-sky-primary' : 'border-transparent'
-                  } ${isSignup ? 'hidden sm:flex' : 'flex'} items-center whitespace-nowrap`}
+                  } flex items-center whitespace-nowrap`}
                 >
                   {item.label}
                 </button>
