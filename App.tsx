@@ -1369,7 +1369,6 @@ await cloud.deleteMemberFromCloud(user.id);
               title={settings.heroTitle}
               subtitle={settings.heroSubtitle}
               imageUrls={settings.heroImageUrls || [settings.heroImageUrl]}
-              onJoinClick={() => handleTabChange('signup')}
             />
           </>
         ) : ['intro', 'greeting', 'history', 'map'].includes(activeTab) ? (

@@ -5,10 +5,9 @@ interface HeroProps {
   title: string;
   subtitle: string;
   imageUrls: string[];
-  onJoinClick: () => void;
 }
 
-const Hero: React.FC<HeroProps> = ({ title, subtitle, imageUrls, onJoinClick }) => {
+const Hero: React.FC<HeroProps> = ({ title, subtitle, imageUrls }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   
   // 이미지가 없을 경우 대비
@@ -42,16 +41,6 @@ const Hero: React.FC<HeroProps> = ({ title, subtitle, imageUrls, onJoinClick }) 
             <p className="mt-6 text-base text-gray-500 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-8 md:text-xl lg:mx-0 font-medium leading-relaxed">
               {subtitle}
             </p>
-            <div className="mt-10 sm:flex sm:justify-center lg:justify-start">
-              <div className="rounded-2xl shadow-2xl shadow-sky-100">
-                <button
-                  onClick={onJoinClick}
-                  className="w-full flex items-center justify-center px-10 py-4 border border-transparent text-base font-black rounded-2xl text-white bg-sky-primary hover:bg-sky-600 md:py-5 md:text-lg md:px-14 transition-all active:scale-95 transform"
-                >
-                  조합 가입 신청하기
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* 이미지 영역: 슬라이드쇼 및 하단 인디케이터 */}
