@@ -17,9 +17,9 @@ export const INITIAL_SETTINGS: SiteSettings = {
   greetingMessage: '우리는 공정한 분배와 안전한 작업 환경, 그리고 민주적인 노사 관계를 지향합니다. 모든 노동자가 존중받는 세상을 만드는 것이 우리의 최종 목표입니다.',
   greetingImageUrl: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&q=80&w=1200',
   missionItems: [
-    '임금 협상 및 근로 조건 개선',
-    '고용 안정성 확보 및 부당 해고 대응',
-    '조합원 복지 증진 및 교육 지원'
+    '합리적인 조합비와 실질적인 혜택, 불필요한 금전적 부담 최소화',
+    '법인화 완료, 투명한 운영기반',
+    '전자투표로 직접 참여'
   ],
   history: [
     { year: '2024', text: '우리노동조합 디지털 혁신 선포 및 홈페이지 개편' },

@@ -1,6 +1,7 @@
 
 import React, { useMemo } from 'react';
 import { SiteSettings } from '../types';
+import { INITIAL_SETTINGS } from '../constants';
 
 interface IntroductionProps {
   settings: SiteSettings;
@@ -107,9 +108,9 @@ const Introduction: React.FC<IntroductionProps> = ({ settings, activeTab }) => {
               {settings.greetingMessage}
             </p>
             <ul className="space-y-3">
-              {(settings.missionItems || []).map((item, idx) => (
+              {INITIAL_SETTINGS.missionItems.map((item, idx) => (
                 <li key={idx} className="flex items-start">
-                  <i className="fas fa-check-circle text-sky-primary mt-1 mr-3"></i>
+                  <i className="fas fa-check-circle text-sky-primary mt-1 mr-3 flex-shrink-0"></i>
                   <span className="text-gray-700">{item}</span>
                 </li>
               ))}
