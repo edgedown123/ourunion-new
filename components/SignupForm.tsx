@@ -111,7 +111,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onGoHome, onSignup }) => {
   return (
     <div className="max-w-2xl mx-auto py-12 px-4 animate-fadeIn">
       <div className="text-center mb-10">
-        <h2 className="text-3xl font-bold text-gray-900 mb-2">조합원 가입 신청</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-2">회원 가입하기</h2>
         <p className="text-gray-500">노동자의 권리, 우리가 함께 지킵니다.</p>
       </div>
 
@@ -163,7 +163,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onGoHome, onSignup }) => {
         </div>
 
         <div className="pt-4">
-          <button type="submit" disabled={isSubmitting} className="w-full bg-sky-primary text-white py-4 rounded-xl font-bold text-lg hover:opacity-90 shadow-xl shadow-sky-100 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">{isSubmitting ? '처리 중...' : '가입 신청서 제출하기'}</button>
+          <button type="submit" disabled={isSubmitting} className="w-full bg-sky-primary text-white py-4 rounded-xl font-bold text-lg hover:opacity-90 shadow-xl shadow-sky-100 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">{isSubmitting ? '처리 중...' : '제출하기'}</button>
         </div>
 
         <div className="bg-gray-50 p-4 rounded-xl text-center">
