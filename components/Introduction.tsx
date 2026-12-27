@@ -80,7 +80,15 @@ const Introduction: React.FC<IntroductionProps> = ({ settings, activeTab }) => {
         </h2>
         <div className="h-1 w-20 bg-sky-primary mx-auto"></div>
         <p className="mt-6 text-lg text-gray-600">
-          {settings.siteName}은 노동자의 삶의 질 향상과 권익 보호를 위해 헌신해 왔습니다.
+          {activeTab === 'history' ? (
+            <>{settings.siteName}은 노동자의 삶의 질 향상과 권익 보호를 위해 헌신해 왔습니다.</>
+          ) : (
+            <>
+              조합원이 주인이 되는 노동조합<br />
+              불필요한 부담은 줄이고, 조합원이 직접 참여하며,<br />
+              조합비와 운영을 투명하게 관리하는 것을 목표로 합니다.
+            </>
+          )}
         </p>
       </div>
 
