@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import PolicyModal from "./PolicyModal";
+import { UNION_DISPLAY_NAME } from "../constants";
 
 interface FooterProps {
   siteName?: string;
@@ -10,7 +11,7 @@ interface FooterProps {
 }
 
 export default function Footer({
-  siteName = "우리노동조합",
+  siteName = UNION_DISPLAY_NAME,
   youtubeLinks = [],
   showWithdrawButton = false,
   onRequestWithdraw,
@@ -88,7 +89,7 @@ export default function Footer({
     <footer className="bg-gray-100 text-gray-500 text-sm px-4 py-8">
       <div className="max-w-6xl mx-auto md:flex md:items-start md:justify-between md:gap-10">
         <div className="space-y-2 text-center md:text-left">
-        <p className="font-semibold text-gray-700">우리노동조합</p>
+        <p className="font-semibold text-gray-700">{siteName}</p>
 
         <p>서울특별시 은평구 통일로 1190 진관버스공영차고지</p>
 

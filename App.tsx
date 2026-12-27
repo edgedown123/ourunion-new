@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { BoardType, Post, SiteSettings, UserRole, Member, PostAttachment, Comment } from './types';
-import { INITIAL_POSTS, INITIAL_SETTINGS } from './constants';
+import { INITIAL_POSTS, INITIAL_SETTINGS, UNION_DISPLAY_NAME } from './constants';
 import Layout from './components/Layout';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -1307,7 +1307,7 @@ await cloud.deleteMemberFromCloud(user.id);
   return (
     <Layout settings={settings}>
       <Navbar 
-        siteName={settings.siteName} 
+        siteName={UNION_DISPLAY_NAME} 
         activeTab={activeTab} 
         onTabChange={handleTabChange} 
         userRole={userRole} 
@@ -1749,7 +1749,7 @@ await cloud.deleteMemberFromCloud(user.id);
       )}
 
       <Footer
-        siteName={settings.siteName}
+        siteName={UNION_DISPLAY_NAME}
         onTabChange={handleTabChange}
         youtubeLinks={YOUTUBE_LINKS}
         showWithdrawButton={userRole === 'member' || userRole === 'admin'}

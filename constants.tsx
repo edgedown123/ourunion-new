@@ -1,6 +1,8 @@
 
 import { Post, SiteSettings } from './types';
 
+export const UNION_DISPLAY_NAME = '한국brt자동차 우리노동조합';
+
 export const INITIAL_SETTINGS: SiteSettings = {
   siteName: '우리노동조합',
   pointColor: '#0ea5e9',

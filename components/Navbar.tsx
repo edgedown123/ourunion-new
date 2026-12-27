@@ -143,21 +143,21 @@ const onDisableNoti = async () => {
         <div className="max-w-7xl mx-auto flex items-center justify-between h-14">
           <button
             onClick={() => setMobileOpen(true)}
-            className="p-2 -ml-2 rounded-xl hover:bg-gray-100 active:scale-95 transition-all"
+            className="p-2 -ml-2 shrink-0 rounded-xl hover:bg-gray-100 active:scale-95 transition-all"
             aria-label="메뉴 열기"
           >
             <i className="fas fa-bars text-xl text-gray-800"></i>
           </button>
 
-          <button onClick={() => onTabChange('home')} className="flex items-center">
-            <i className="fas fa-users text-sky-primary text-lg mr-2"></i>
-            <span className="font-black text-base tracking-tight text-gray-900">{siteName}</span>
+          <button onClick={() => onTabChange('home')} className="flex min-w-0 flex-1 items-center justify-center mx-2">
+            <i className="fas fa-users text-sky-primary text-lg mr-2 shrink-0"></i>
+            <span className="min-w-0 font-black text-lg leading-tight tracking-tight text-gray-900 break-keep">{siteName}</span>
           </button>
 
           {/* 모바일 우측: 로그인 사용자명 표시 (기존 설정 아이콘 자리) */}
-          <div className="min-w-[48px] flex justify-end">
+          <div className="min-w-[48px] max-w-[25%] shrink-0 flex justify-end">
             {userRole !== 'guest' ? (
-              <span className="text-xs font-bold text-gray-600 whitespace-nowrap">
+              <span className="text-xs font-bold text-gray-600 truncate" title={memberName}>
                 {memberName} <span className="text-gray-400 font-normal">님</span>
               </span>
             ) : (
@@ -172,13 +172,13 @@ const onDisableNoti = async () => {
         <div className="max-w-7xl mx-auto flex items-center justify-between h-16 md:h-18">
           <button 
             onClick={() => onTabChange('home')}
-            className="flex items-center cursor-pointer relative group"
+            className="flex min-w-0 items-center cursor-pointer relative group"
           >
-            <i className="fas fa-users text-sky-primary text-xl md:text-2xl mr-2"></i>
-            <span className="font-black text-lg md:text-xl tracking-tight text-gray-900">{siteName}</span>
+            <i className="fas fa-users text-sky-primary text-xl md:text-2xl mr-2 shrink-0"></i>
+            <span className="font-black text-xl md:text-2xl leading-tight tracking-tight text-gray-900 break-keep">{siteName}</span>
           </button>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex shrink-0 items-center space-x-3">
             {userRole !== 'guest' && (
               <div className="flex items-center mr-2">
                 <span className="text-[11px] md:text-xs font-bold text-gray-700">
