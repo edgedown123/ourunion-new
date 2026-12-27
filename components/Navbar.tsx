@@ -18,6 +18,15 @@ interface NavbarProps {
 }
 
 const Navbar: React.FC<NavbarProps> = ({ siteName, activeTab, onTabChange, userRole, memberName, onToggleLogin, youtubeLinks = [], showWithdrawButton = false, onRequestWithdraw }) => {
+  const companyName = '한국brt자동차';
+  const renderSiteName = (companyFontClass: string) =>
+    siteName.startsWith(companyName + ' ') ? (
+      <>
+        <span className={companyFontClass}>{companyName}</span>
+        {siteName.slice(companyName.length)}
+      </>
+    ) : siteName;
+
   const activeParent = NAV_ITEMS.find(item => 
     item.id === activeTab || item.children?.some(child => child.id === activeTab)
   );
@@ -151,7 +160,7 @@ const onDisableNoti = async () => {
 
           <button onClick={() => onTabChange('home')} className="flex min-w-0 flex-1 items-center justify-center mx-2">
             <i className="fas fa-users text-sky-primary text-lg mr-2 shrink-0"></i>
-            <span className="min-w-0 font-black text-lg leading-tight tracking-tight text-gray-900 break-keep">{siteName}</span>
+            <span className="min-w-0 font-black text-lg leading-tight tracking-tight text-gray-900 break-keep">{renderSiteName("text-base leading-tight")}</span>
           </button>
 
           {/* 모바일 우측: 로그인 사용자명 표시 (기존 설정 아이콘 자리) */}
@@ -175,7 +184,7 @@ const onDisableNoti = async () => {
             className="flex min-w-0 items-center cursor-pointer relative group"
           >
             <i className="fas fa-users text-sky-primary text-xl md:text-2xl mr-2 shrink-0"></i>
-            <span className="font-black text-xl md:text-2xl leading-tight tracking-tight text-gray-900 break-keep">{siteName}</span>
+            <span className="font-black text-xl md:text-2xl leading-tight tracking-tight text-gray-900 break-keep">{renderSiteName("text-xl leading-tight")}</span>
           </button>
 
           <div className="flex shrink-0 items-center space-x-3">
