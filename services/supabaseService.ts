@@ -457,6 +457,7 @@ type ResizeOptions = {
   maxWidth: number;
   maxHeight: number;
   jpegQuality: number; // 0~1
+  preserveTallImages?: boolean; // 게시글의 세로형 안내 이미지 원본 유지
 };
 
 const DEFAULT_RESIZE_OPTIONS: ResizeOptions = {
@@ -477,7 +478,7 @@ const resizeImageBeforeUpload = async (
 ): Promise<File> => {
   if (!file.type.startsWith('image/')) return file;
 
-  const { maxWidth, maxHeight, jpegQuality } = { ...DEFAULT_RESIZE_OPTIONS, ...options };
+  const { maxWidth, maxHeight, jpegQuality, preserveTallImages } = { ...DEFAULT_RESIZE_OPTIONS, ...options };
 
   // 이미지 로드
   const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -497,6 +498,12 @@ const resizeImageBeforeUpload = async (
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
   if (!srcW || !srcH) return file;
+
+  // 게시글의 긴 세로 이미지(가로의 3배 이상, 5MB 이하)는 원본 그대로 업로드.
+  // 일반 사진 및 홈페이지 설정용 이미지에는 기존 리사이즈 규칙을 유지.
+  if (preserveTallImages && srcH >= srcW * 3 && file.size <= 5 * 1024 * 1024) {
+    return file;
+  }
 
   // 이미 충분히 작으면 원본 사용
   if (srcW <= maxWidth && srcH <= maxHeight) return file;
@@ -580,6 +587,7 @@ export const uploadPostAttachment = async (
     maxWidth: 1600,
     maxHeight: 1600,
     jpegQuality: 0.75,
+    preserveTallImages: true,
   });
 
   const ext = processedFile.name.split('.').pop() || 'bin';

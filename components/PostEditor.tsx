@@ -1222,6 +1222,11 @@ const downloadAttachmentToDevice = async (att: PostAttachment) => {
       const img = new Image();
       img.src = base64Str;
       img.onload = () => {
+        // 세로형 안내문/캡처는 원본을 유지 (첨부 용량 제한 5MB는 기존과 동일).
+        if (img.width > 0 && img.height >= img.width * 3) {
+          resolve(base64Str);
+          return;
+        }
         const canvas = document.createElement('canvas');
         let width = img.width;
         let height = img.height;
