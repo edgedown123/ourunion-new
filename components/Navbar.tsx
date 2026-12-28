@@ -66,10 +66,11 @@ const Navbar: React.FC<NavbarProps> = ({ siteName, activeTab, onTabChange, userR
       {
         id: 'notice',
         label: '공지사항',
-        children: notice?.children || [
+        // 비회원은 공지사항을 누르면 공개 공고/공지로 바로 이동한다.
+        children: userRole === 'guest' ? undefined : (notice?.children || [
           { id: 'notice_all', label: '공고/공지' },
           { id: 'family_events', label: '경조사' },
-        ]
+        ])
       },
       {
         id: 'dispatch',

@@ -143,7 +143,7 @@ const App: React.FC = () => {
 
   // -------------------------------------------------
   // ✅ 권한 가드
-  // - 게스트(로그아웃): 공지사항/자유게시판/자료실 접근 불가
+  // - 게스트(로그아웃): 조합소개와 공고/공지 보기만 가능, 경조사/기타 게시판 접근 불가
   // - 조합원: 공지사항 보기 가능, 글쓰기는 자유게시판/자료실만 가능
   // - 관리자: 전체 가능
   // (hash/#tab=... 직접 접근도 막기 위해 App 레벨에서 한 번 더 가드)
@@ -152,8 +152,6 @@ const App: React.FC = () => {
     if (userRole !== 'guest') return;
 
     const guestRestricted = new Set([
-      'notice',
-      'notice_all',
       'family_events',
       'dispatch',
       'dispatch_jinkwan',
@@ -537,13 +535,10 @@ const invalidateMembersCache = () => {
     // - 데스크톱: notice는 공고/공지( notice_all )로 이동 (상단 메뉴에서 경조사 분리)
     let nextTab = tab;
     const isDesktop = window.matchMedia('(min-width: 768px)').matches;
-    // 데스크톱: 공지사항 탭은 공고/공지( notice_all )로 바로 이동
-    if (isDesktop && nextTab === 'notice') nextTab = 'notice_all';
-    // 제한된 메뉴(게스트): 공지사항(공고/공지, 경조사 포함), 자유게시판, 자료실
-    // - 모바일: notice(랜드)도 차단
+    // 데스크톱 및 비회원: 공지사항은 공고/공지로 바로 이동 (경조사 제외)
+    if ((isDesktop || userRole === 'guest') && nextTab === 'notice') nextTab = 'notice_all';
+    // 비회원에게는 공고/공지만 공개하고 기존 회원 전용 게시판은 차단
     const restrictedTabs = [
-      'notice',
-      'notice_all',
       'family_events',
       'dispatch',
       'dispatch_jinkwan',
@@ -584,6 +579,7 @@ const invalidateMembersCache = () => {
   }, [userRole, activeTab]);
 
   const handleSavePost = async (title: string, content: string, attachments?: PostAttachment[], id?: string) => {
+    if (userRole === 'guest') return;
     let targetPost: Post;
     if (id) {
       const existing = posts.find(p => p.id === id);
@@ -1205,26 +1201,32 @@ await cloud.deleteMemberFromCloud(user.id);
   };
 
   const handleSelectPost = (id: string | null) => {
+    if (userRole === 'guest' && id && (
+      !['notice', 'notice_all'].includes(activeTab) ||
+      !posts.some(p => p.id === id && p.type === 'notice_all')
+    )) return;
     setSelectedPostId(id);
     pushNav({ tab: activeTab, postId: id, writing: false });
 
     if (id) {
-      // 1) UI에서 즉시 조회수 반영
-      const updatedPosts = posts.map(p => {
-        if (p.id === id) {
-          const updated = { ...p, views: (p.views || 0) + 1 };
-          // ✅ 조회수만 가볍게 업데이트 (전체 row upsert 금지: 트래픽 폭증 원인)
-          cloud.updatePostViewsInCloud(id, updated.views || 0);
-          return updated;
-        }
-        return p;
-      });
-      setPosts(updatedPosts);
-      saveToLocal('posts', updatedPosts);
+      // 1) 비회원은 읽기 전용 (기존 DB 권한을 유지하기 위해 조회수 쓰기 생략)
+      if (userRole !== 'guest') {
+        const updatedPosts = posts.map(p => {
+          if (p.id === id) {
+            const updated = { ...p, views: (p.views || 0) + 1 };
+            // ✅ 조회수만 가볍게 업데이트 (전체 row upsert 금지: 트래픽 폭증 원인)
+            cloud.updatePostViewsInCloud(id, updated.views || 0);
+            return updated;
+          }
+          return p;
+        });
+        setPosts(updatedPosts);
+        saveToLocal('posts', updatedPosts);
+      }
 
       // 2) 상세 화면에서 필요한 큰 필드(content/attachments/comments)는 단건으로 추가 로드
       if (cloud.isSupabaseEnabled()) {
-        cloud.fetchPostByIdFromCloud(id).then((full) => {
+        cloud.fetchPostByIdFromCloud(id, userRole === 'guest').then((full) => {
           if (!full) return;
           setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, ...full } : p)));
         }).catch(() => {});
@@ -1241,6 +1243,10 @@ await cloud.deleteMemberFromCloud(user.id);
     if (!cloud.isSupabaseEnabled()) return;
 
     const current = posts.find((p) => p.id === selectedPostId);
+    if (userRole === 'guest' && (
+      !['notice', 'notice_all'].includes(activeTab) ||
+      (current && current.type !== 'notice_all')
+    )) return;
     // 목록 fetch는 content를 안 가져오므로, content가 없으면 단건 조회 필요
     const needsFull = !current || !current.content;
 
@@ -1250,7 +1256,7 @@ await cloud.deleteMemberFromCloud(user.id);
     detailPrefetchingRef.current[selectedPostId] = true;
 
     cloud
-      .fetchPostByIdFromCloud(selectedPostId)
+      .fetchPostByIdFromCloud(selectedPostId, userRole === 'guest')
       .then((full) => {
         if (!full) return;
         detailPrefetchedRef.current[selectedPostId] = true;
@@ -1269,7 +1275,7 @@ await cloud.deleteMemberFromCloud(user.id);
         detailPrefetchingRef.current[selectedPostId] = false;
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPostId, isWriting, posts]);
+  }, [selectedPostId, isWriting, posts, activeTab, userRole]);
 
   const handleViewPostFromAdmin = (postId: string, type: BoardType) => {
     setActiveTab(type);
@@ -1375,7 +1381,7 @@ await cloud.deleteMemberFromCloud(user.id);
           <Introduction settings={settings} activeTab={activeTab} />
         ) : activeTab === 'signup' ? (
           <SignupForm onGoHome={() => handleTabChange('home')} onSignup={handleSignup} />
-        ) : activeTab === 'notice' ? (
+        ) : activeTab === 'notice' && userRole !== 'guest' ? (
           <>
             {/* 모바일: 공고/공지 / 경조사 메뉴만 노출 */}
             <div className="md:hidden">
@@ -1401,14 +1407,14 @@ await cloud.deleteMemberFromCloud(user.id);
               />
             </div>
           </>
-) : ['notice_all', 'family_events'].includes(activeTab) ? (
+) : ['notice_all', 'family_events'].includes(activeTab) || (activeTab === 'notice' && userRole === 'guest') ? (
           <>
             {/* 모바일: 선택한 하위 게시판만 단독으로 */}
             <div className="md:hidden">
               <NoticeSingle
                 posts={posts}
                 userRole={userRole}
-                type={activeTab as BoardType}
+                type={(activeTab === 'notice' ? 'notice_all' : activeTab) as BoardType}
                 selectedPostId={selectedPostId}
                 onWriteClick={handleWriteClick}
                 onEditClick={handleEditClick}
@@ -1427,7 +1433,7 @@ await cloud.deleteMemberFromCloud(user.id);
               <NoticeSingle
                 posts={posts}
                 userRole={userRole}
-                type={activeTab as BoardType}
+                type={(activeTab === 'notice' ? 'notice_all' : activeTab) as BoardType}
                 selectedPostId={selectedPostId}
                 onWriteClick={handleWriteClick}
                 onEditClick={handleEditClick}

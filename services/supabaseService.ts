@@ -124,14 +124,16 @@ export const fetchPostsFromCloud = async (): Promise<Post[] | null> => {
 
 
 
-export const fetchPostByIdFromCloud = async (id: string): Promise<Post | null> => {
+export const fetchPostByIdFromCloud = async (id: string, publicNoticeOnly = false): Promise<Post | null> => {
   if (!supabase) return null;
   try {
-    const { data, error } = await supabase
-      .from('posts')
-      .select('id, type, title, content, author, created_at, views, attachments, password, comments, pinned, pinned_at')
-      .eq('id', id)
-      .single();
+    // 비회원 요청은 공개 공고/공지 유형으로 제한하고 관리용 비밀번호는 가져오지 않는다.
+    const fields = publicNoticeOnly
+      ? 'id, type, title, content, author, created_at, views, attachments, comments, pinned, pinned_at'
+      : 'id, type, title, content, author, created_at, views, attachments, password, comments, pinned, pinned_at';
+    const query = supabase.from('posts').select(fields).eq('id', id);
+    const scopedQuery = publicNoticeOnly ? query.eq('type', 'notice_all') : query;
+    const { data, error } = await scopedQuery.single();
 
     if (error) throw error;
     if (!data) return null;
