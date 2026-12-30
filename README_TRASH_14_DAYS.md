@@ -1,5 +1,7 @@
 # 서버 휴지통 업데이트 (2026-12-30)
 
+> **4자리 PIN 후속판:** 이미 14일 휴지통을 설치한 경우 README_TRASH_4_DIGIT_PIN.md의 절차를 따르세요. 신규 설치의 경우 004번 SQL에 이어 005번 SQL도 적용해야 합니다.
+
 ## 배포 순서 (중요)
 1. Supabase 대시보드 → SQL Editor → New query → `sql/004_post_trash_14_days.sql` 전체를 붙여넣고 Run. 성공 후 Table Editor에 `post_trash`가 있는지 확인하세요. 기존 게시물은 이 SQL 실행만으로 삭제되지 않습니다. 오류가 발생하면 웹사이트를 배포하지 마세요.
 2. Vercel → 해당 프로젝트 → Settings → Environment Variables → `TRASH_ADMIN_PASSWORD` 추가. Production 선택, 기존 관리자 PIN과 다른 16자 이상의 무작위 비밀번호를 설정합니다. **VITE_ 접두어 없이**, GitHub나 SQL에 넣지 마세요. 기존 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` 환경변수는 그대로 유지합니다.

@@ -72,7 +72,7 @@ export default function PostTrash({ onPostsChanged }: { onPostsChanged: () => vo
         <form onSubmit={e => { e.preventDefault(); if (input) void load(input); }} className="p-5 sm:p-8 space-y-3">
           <label htmlFor="trash-password" className="block text-sm font-bold text-gray-700">휴지통 전용 관리자 비밀번호</label>
           <div className="flex flex-col sm:flex-row gap-2">
-            <input id="trash-password" type="password" autoComplete="off" value={input} onChange={e => setInput(e.target.value)} className="min-w-0 flex-1 border rounded-xl px-3 py-3 text-sm" required disabled={busy} />
+            <input id="trash-password" type="password" inputMode="numeric" autoComplete="off" value={input} onChange={e => setInput(e.target.value)} className="min-w-0 flex-1 border rounded-xl px-3 py-3 text-sm" required disabled={busy} />
             <button type="submit" disabled={busy || !input} className="bg-sky-500 text-white rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50">{busy ? '확인 중...' : '휴지통 열기'}</button>
           </div>
         </form>
