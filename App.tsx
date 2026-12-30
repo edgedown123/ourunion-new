@@ -203,7 +203,6 @@ const App: React.FC = () => {
   
   const [settings, setSettings] = useState<SiteSettings>(INITIAL_SETTINGS);
   const [posts, setPosts] = useState<Post[]>(INITIAL_POSTS);
-  const [deletedPosts, setDeletedPosts] = useState<Post[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
 
   // -----------------------------
@@ -771,18 +770,22 @@ const invalidateMembersCache = () => {
       return;
     }
     
-    if (!window.confirm('정말 삭제하시겠습니까?')) return;
+    if (!window.confirm('게시글을 삭제하시겠습니까? 삭제된 일반 게시글은 14일간 휴지통에 보관됩니다.')) return;
 
-    const updatedPosts = posts.filter(p => p.id !== postId);
-    setPosts(updatedPosts);
-    setDeletedPosts([postToDelete, ...deletedPosts]);
-    saveToLocal('posts', updatedPosts);
-    if (userRole === 'admin') {
-      await cloud.deletePostAsAdmin(postId, '1229');
-    } else {
-      await cloud.deletePostFromCloud(postId);
+    try {
+      if (userRole === 'admin') {
+        await cloud.deletePostAsAdmin(postId, '1229');
+      } else {
+        await cloud.deletePostFromCloud(postId);
+      }
+    } catch (e) {
+      console.error('게시글 삭제 실패:', e);
+      alert('삭제하지 못했습니다. 서버 연결 또는 권한을 확인해 주세요.');
+      return;
     }
-    
+
+    setPosts(prev => prev.filter(p => p.id !== postId));
+    saveToLocal('posts', posts.filter(p => p.id !== postId));
     setSelectedPostId(null);
     pushNav({ tab: activeTab, postId: null, writing: false });
     alert('삭제가 완료되었습니다.');
@@ -805,42 +808,6 @@ const invalidateMembersCache = () => {
     await cloud.savePostToCloud(updated); // pinned 값 포함해 upsert (보강)
   };
 
-
-
-// 휴지통에서 복구 / 영구삭제 (관리자)
-const handleRestorePost = async (postId: string) => {
-  const postToRestore = deletedPosts.find(p => p.id === postId);
-  if (!postToRestore) return;
-
-  const updatedDeleted = deletedPosts.filter(p => p.id !== postId);
-  const updatedPosts = [postToRestore, ...posts];
-
-  setPosts(updatedPosts);
-  setDeletedPosts(updatedDeleted);
-
-  saveToLocal('posts', updatedPosts);
-  saveToLocal('deletedPosts', updatedDeleted);
-
-  try {
-    // 휴지통에서 복구 시 다시 클라우드에 저장
-    cloud.savePostToCloud(postToRestore);
-  } catch (e) {
-    console.warn('restore cloud save failed', e);
-  }
-
-  alert('복구가 완료되었습니다.');
-};
-
-const handlePermanentDelete = (postId: string) => {
-  if (!window.confirm('휴지통에서 영구삭제 하시겠습니까?')) return;
-
-  const updatedDeleted = deletedPosts.filter(p => p.id !== postId);
-  setDeletedPosts(updatedDeleted);
-  saveToLocal('deletedPosts', updatedDeleted);
-
-  // 이미 삭제 시점에 클라우드에서는 제거되어 있을 수 있으므로, 여기서는 목록에서만 제거합니다.
-  alert('영구삭제가 완료되었습니다.');
-};
 
 
   const handleSignup = async (
@@ -1339,9 +1306,7 @@ await cloud.deleteMemberFromCloud(user.id);
               setSettings={handleUpdateSettings} 
               members={members} 
               posts={posts} 
-              deletedPosts={deletedPosts} 
-              onRestorePost={handleRestorePost} 
-              onPermanentDelete={handlePermanentDelete} 
+              onPostsChanged={() => syncData(false)}
               onEditPost={handleEditClick} 
               onViewPost={handleViewPostFromAdmin} 
               onClose={() => handleTabChange('home')} 

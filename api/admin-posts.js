@@ -80,8 +80,9 @@ export default async function handler(req, res) {
         return res.status(400).json({ ok: false, error: '삭제할 게시글 ID가 없습니다.' });
       }
 
-      const { error } = await supabase.from('posts').delete().eq('id', postId);
+      const { data, error } = await supabase.rpc('trash_post', { p_post_id: postId });
       if (error) throw error;
+      if (data !== true) return res.status(404).json({ ok: false, error: '삭제할 게시글이 없습니다.' });
 
       return res.status(200).json({ ok: true, mode: 'delete', id: postId });
     }

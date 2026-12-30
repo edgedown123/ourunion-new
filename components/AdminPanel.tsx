@@ -1,15 +1,14 @@
 
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { SiteSettings, Member, Post, BoardType } from '../types';
+import PostTrash from './PostTrash';
 
 interface AdminPanelProps {
   settings: SiteSettings;
   setSettings: (settings: SiteSettings) => void;
   members: Member[];
   posts: Post[];
-  deletedPosts: Post[];
-  onRestorePost: (id: string) => void;
-  onPermanentDelete: (id: string) => void;
+  onPostsChanged: () => void | Promise<void>;
   onEditPost: (post: Post) => void;
   onViewPost: (id: string, type: BoardType) => void;
   onClose: () => void;
@@ -18,8 +17,8 @@ interface AdminPanelProps {
 }
 
 const AdminPanel: React.FC<AdminPanelProps> = ({ 
-  settings, setSettings, members, posts, deletedPosts, 
-  onRestorePost, onPermanentDelete, onEditPost, onViewPost, onClose, onRemoveMember, onApproveMember
+  settings, setSettings, members, posts, onPostsChanged,
+  onEditPost, onViewPost, onClose, onRemoveMember, onApproveMember
 }) => {
   // 히어로 이미지 5장 관리를 위한 Refs
   const heroImageRefs = [
@@ -337,7 +336,7 @@ const handleAddHistory = () => {
   };
 
   const handleExportData = () => {
-    const backupData = { settings, posts, members, deletedPosts, version: "1.2", date: new Date().toLocaleString() };
+    const backupData = { settings, posts, members, version: "1.2", date: new Date().toLocaleString() };
     const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -419,7 +418,6 @@ const handleAddHistory = () => {
           localStorage.setItem('union_settings', JSON.stringify(json.settings));
           localStorage.setItem('union_posts', JSON.stringify(json.posts));
           localStorage.setItem('union_members', JSON.stringify(json.members));
-          localStorage.setItem('union_deleted_posts', JSON.stringify(json.deletedPosts || []));
           alert('데이터 복원이 완료되었습니다. 페이지를 새로고침합니다.');
           window.location.reload();
         }
@@ -788,30 +786,7 @@ const handleAddHistory = () => {
                 </table>
               </div>
             </div>
-            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-sm overflow-hidden">
-              <div className="p-8 border-b bg-red-50/30 flex justify-between items-center">
-                <h3 className="font-black text-red-900 flex items-center whitespace-nowrap"><i className="fas fa-trash-alt mr-3"></i> 휴지통</h3>
-                <span className="text-xs text-red-400 font-bold">{deletedPosts.length}개의 삭제된 글</span>
-              </div>
-              <div className="max-h-64 overflow-y-auto custom-scrollbar">
-                <table className="w-full text-sm text-left">
-                  <tbody className="divide-y divide-gray-50">
-                    {deletedPosts.length === 0 ? (
-                      <tr><td className="px-8 py-10 text-center text-gray-300 font-bold italic">휴지통이 비어 있습니다.</td></tr>
-                    ) : deletedPosts.map(p => (
-                      <tr key={p.id} className="hover:bg-red-50/20">
-                        <td className="px-8 py-4 font-bold text-gray-500 truncate max-sm">{p.title}</td>
-                        <td className="px-8 py-4 text-right space-x-4">
-                          <div className="flex items-center gap-6 whitespace-nowrap">
-                      <button onClick={() => onRestorePost(p.id)} className="text-sky-500 font-black text-xs hover:underline whitespace-nowrap">복구</button> <button onClick={() => onPermanentDelete(p.id)} className="text-red-400 font-black text-xs hover:underline whitespace-nowrap">영구삭제</button>
-                    </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <PostTrash onPostsChanged={onPostsChanged} />
           </div>
         )}
         

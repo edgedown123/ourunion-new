@@ -249,10 +249,10 @@ export const setPostPinnedInCloud = async (id: string, pinned: boolean) => {
 };
 
 export const deletePostFromCloud = async (id: string) => {
-  if (!supabase) return;
-
-  const { error } = await supabase.from('posts').delete().eq('id', id);
-  if (error) console.error('클라우드 게시글 삭제 실패:', error);
+  if (!supabase) throw new Error('Supabase 서버 연결이 필요합니다.');
+  const { data, error } = await supabase.rpc('trash_post', { p_post_id: id });
+  if (error) throw error;
+  if (data !== true) throw new Error('삭제 권한이 없거나 이미 삭제된 게시글입니다.');
 };
 
 // --------------------------------------
